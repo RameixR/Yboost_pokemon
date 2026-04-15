@@ -368,175 +368,193 @@
   </div>
 
   <script>
-    const form = document.getElementById('create-form');
-    const statusElement = document.getElementById('status');
-    const contentElement = document.getElementById('content');
+const defaultPokemons = [
+  { id: 1, name: 'Bulbizarre', hp: 25, cp: 5, baseHp: 25, baseCp: 5, picture: 'https://assets.pokemon.com/assets/cms2/img/pokedex/detail/001.png', types: ['Plante', 'Poison'] },
+  { id: 2, name: 'Salamèche', hp: 28, cp: 6, baseHp: 28, baseCp: 6, picture: 'https://assets.pokemon.com/assets/cms2/img/pokedex/detail/004.png', types: ['Feu'] },
+  { id: 3, name: 'Carapuce', hp: 21, cp: 4, baseHp: 21, baseCp: 4, picture: 'https://assets.pokemon.com/assets/cms2/img/pokedex/detail/007.png', types: ['Eau'] },
+  { id: 4, name: 'Aspicot', hp: 16, cp: 2, baseHp: 16, baseCp: 2, picture: 'https://assets.pokemon.com/assets/cms2/img/pokedex/detail/013.png', types: ['Insecte', 'Poison'] },
+  { id: 5, name: 'Roucool', hp: 30, cp: 7, baseHp: 30, baseCp: 7, picture: 'https://assets.pokemon.com/assets/cms2/img/pokedex/detail/016.png', types: ['Normal', 'Vol'] },
+  { id: 6, name: 'Rattata', hp: 18, cp: 6, baseHp: 18, baseCp: 6, picture: 'https://assets.pokemon.com/assets/cms2/img/pokedex/detail/019.png', types: ['Normal'] },
+  { id: 7, name: 'Piafabec', hp: 14, cp: 5, baseHp: 14, baseCp: 5, picture: 'https://assets.pokemon.com/assets/cms2/img/pokedex/detail/021.png', types: ['Normal', 'Vol'] },
+  { id: 8, name: 'Abo', hp: 16, cp: 4, baseHp: 16, baseCp: 4, picture: 'https://assets.pokemon.com/assets/cms2/img/pokedex/detail/023.png', types: ['Poison'] },
+  { id: 9, name: 'Pikachu', hp: 21, cp: 7, baseHp: 21, baseCp: 7, picture: 'https://assets.pokemon.com/assets/cms2/img/pokedex/detail/025.png', types: ['Electrik'] },
+  { id: 10, name: 'Sabelette', hp: 19, cp: 3, baseHp: 19, baseCp: 3, picture: 'https://assets.pokemon.com/assets/cms2/img/pokedex/detail/027.png', types: ['Normal'] },
+  { id: 11, name: 'Mélofée', hp: 25, cp: 5, baseHp: 25, baseCp: 5, picture: 'https://assets.pokemon.com/assets/cms2/img/pokedex/detail/035.png', types: ['Fée'] },
+  { id: 12, name: 'Groupix', hp: 17, cp: 8, baseHp: 17, baseCp: 8, picture: 'https://assets.pokemon.com/assets/cms2/img/pokedex/detail/037.png', types: ['Feu'] }
+];
 
-    async function loadPokemons() {
-      try {
-        const response = await fetch('/api/pokemons');
-        const result = await response.json();
-        
-        if (response.ok) {
-          displayPokemons(result.data);
-        } else {
-          showError('Erreur lors du chargement des Pokémons');
-        }
-      } catch (error) {
-        showError('Impossible de se connecter au serveur: ' + error.message);
-      }
+let pokemonsData = [];
+
+const form = document.getElementById('create-form');
+const statusElement = document.getElementById('status');
+const contentElement = document.getElementById('content');
+
+function saveToStorage() {
+  localStorage.setItem('yboost_pokemons', JSON.stringify(pokemonsData));
+}
+
+async function loadPokemons() {
+  try {
+    const stored = localStorage.getItem('yboost_pokemons');
+    if (stored) {
+      pokemonsData = JSON.parse(stored);
+    } else {
+      pokemonsData = JSON.parse(JSON.stringify(defaultPokemons));
+      saveToStorage();
     }
+    displayPokemons(pokemonsData);
+  } catch (error) {
+    showError('Impossible de charger les Pokémons: ' + error.message);
+  }
+}
 
-    function displayPokemons(pokemons) {
-      contentElement.innerHTML = '<div class="pokemons-grid">' +
-        pokemons.map(pokemon => `
-          <div class="pokemon-card">
-            <div class="pokemon-image">
-              <img src="${pokemon.picture || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23e0e0e0%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2216%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 fill=%22%23999%22%3ENo image%3C/text%3E%3C/svg%3E'}" alt="${pokemon.name}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23e0e0e0%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2216%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 fill=%22%23999%22%3EImage not found%3C/text%3E%3C/svg%3E'">
+function displayPokemons(pokemons) {
+  if (pokemons.length === 0) {
+    contentElement.innerHTML = '<div class="error">Aucun Pokémon trouvé.</div>';
+    return;
+  }
+
+  contentElement.innerHTML = '<div class="pokemons-grid">' +
+    pokemons.map(pokemon => `
+      <div class="pokemon-card">
+        <div class="pokemon-image">
+          <img src="${pokemon.picture || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23e0e0e0%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2216%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 fill=%22%23999%22%3ENo image%3C/text%3E%3C/svg%3E'}" alt="${pokemon.name}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23e0e0e0%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2216%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 fill=%22%23999%22%3EImage not found%3C/text%3E%3C/svg%3E'">
+        </div>
+        <div class="pokemon-info">
+          <div class="pokemon-name">${pokemon.name}</div>
+          <div class="pokemon-id">N°${pokemon.id}</div>
+          <div class="pokemon-stats">
+            <div class="stat">
+              <span class="stat-label">HP:</span>
+              <span class="stat-value">${pokemon.hp}</span>
             </div>
-            <div class="pokemon-info">
-              <div class="pokemon-name">${pokemon.name}</div>
-              <div class="pokemon-id">N°${pokemon.id}</div>
-              <div class="pokemon-stats">
-                <div class="stat">
-                  <span class="stat-label">HP:</span>
-                  <span class="stat-value">${pokemon.hp}</span>
-                </div>
-                <div class="stat">
-                  <span class="stat-label">CP:</span>
-                  <span class="stat-value">${pokemon.cp}</span>
-                </div>
-              </div>
-              <div class="pokemon-types">
-                ${pokemon.types.map(type => `<span class="type-badge type-${type}">${type}</span>`).join('')}
-              </div>
-              <button type="button" class="update-stats-btn" data-id="${pokemon.id}">Modifier</button>
-              <div class="stats-editor" data-id="${pokemon.id}">
-                <input class="edit-hp" type="number" min="1" value="${pokemon.hp}" data-id="${pokemon.id}" data-base="${pokemon.baseHp}" aria-label="Modifier HP ${pokemon.name}">
-                <input class="edit-cp" type="number" min="1" value="${pokemon.cp}" data-id="${pokemon.id}" data-base="${pokemon.baseCp}" aria-label="Modifier CP ${pokemon.name}">
-                <button type="button" class="save-stats-btn" data-id="${pokemon.id}">Sauvegarder</button>
-                <button type="button" class="cancel-stats-btn" data-id="${pokemon.id}">Réinitialiser</button>
-              </div>
+            <div class="stat">
+              <span class="stat-label">CP:</span>
+              <span class="stat-value">${pokemon.cp}</span>
             </div>
           </div>
-        `).join('') +
-        '</div>';
+          <div class="pokemon-types">
+            ${pokemon.types.map(type => `<span class="type-badge type-${type}">${type}</span>`).join('')}
+          </div>
+          <button type="button" class="update-stats-btn" data-id="${pokemon.id}">Modifier</button>
+          <div class="stats-editor" data-id="${pokemon.id}">
+            <input class="edit-hp" type="number" min="1" value="${pokemon.hp}" data-id="${pokemon.id}" data-base="${pokemon.baseHp || pokemon.hp}" aria-label="Modifier HP ${pokemon.name}">
+            <input class="edit-cp" type="number" min="1" value="${pokemon.cp}" data-id="${pokemon.id}" data-base="${pokemon.baseCp || pokemon.cp}" aria-label="Modifier CP ${pokemon.name}">
+            <button type="button" class="save-stats-btn" data-id="${pokemon.id}">Sauvegarder</button>
+            <button type="button" class="cancel-stats-btn" data-id="${pokemon.id}">Réinitialiser</button>
+          </div>
+        </div>
+      </div>
+    `).join('') +
+    '</div>';
+}
+
+function showError(message) {
+  contentElement.innerHTML = `<div class="error">${message}</div>`;
+}
+
+function showStatus(message, isError = false) {
+  statusElement.textContent = message;
+  statusElement.style.color = isError ? '#ffd2d2' : '#d7ffe2';
+}
+
+async function updatePokemonStats(id, hp, cp) {
+  const pokemon = pokemonsData.find(p => p.id === id);
+  if (!pokemon) {
+      showStatus('Pokemon non trouvé', true);
+      return;
+  }
+  pokemon.hp = hp;
+  pokemon.cp = cp;
+  saveToStorage();
+  showStatus(`Stats mises à jour pour ${pokemon.name}`);
+  await loadPokemons();
+}
+
+contentElement.addEventListener('click', async (event) => {
+  const modifyButton = event.target.closest('.update-stats-btn');
+  if (modifyButton) {
+    const id = Number.parseInt(modifyButton.dataset.id, 10);
+    const statsEditor = contentElement.querySelector(`.stats-editor[data-id="${id}"]`);
+    statsEditor?.classList.add('editing');
+    statsEditor?.querySelector('.edit-hp')?.focus();
+    return;
+  }
+
+  const saveButton = event.target.closest('.save-stats-btn');
+  if (saveButton) {
+    const id = Number.parseInt(saveButton.dataset.id, 10);
+    const statsEditor = saveButton.closest('.stats-editor');
+    const hpInput = statsEditor.querySelector(`.edit-hp[data-id="${id}"]`);
+    const cpInput = statsEditor.querySelector(`.edit-cp[data-id="${id}"]`);
+    const hp = Number.parseInt(hpInput?.value, 10);
+    const cp = Number.parseInt(cpInput?.value, 10);
+
+    if (!Number.isInteger(hp) || !Number.isInteger(cp) || hp < 1 || cp < 1) {
+      showStatus('HP et CP doivent etre des nombres positifs', true);
+      return;
     }
 
-    function showError(message) {
-      contentElement.innerHTML = `<div class="error">${message}</div>`;
-    }
+    await updatePokemonStats(id, hp, cp);
+    return;
+  }
 
-    function showStatus(message, isError = false) {
-      statusElement.textContent = message;
-      statusElement.style.color = isError ? '#ffd2d2' : '#d7ffe2';
-    }
+  const resetButton = event.target.closest('.cancel-stats-btn');
+  if (resetButton) {
+    const id = Number.parseInt(resetButton.dataset.id, 10);
+    const hpInput = contentElement.querySelector(`.edit-hp[data-id="${id}"]`);
+    const cpInput = contentElement.querySelector(`.edit-cp[data-id="${id}"]`);
+    
+    const baseHp = Number.parseInt(hpInput.dataset.base, 10);
+    const baseCp = Number.parseInt(cpInput.dataset.base, 10);
 
-    async function updatePokemonStats(id, hp, cp) {
-      try {
-        const response = await fetch(`/api/pokemons/${id}/stats`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ hp, cp })
-        });
-        const result = await response.json();
+    await updatePokemonStats(id, baseHp, baseCp);
+    showStatus('Stats restaurées aux valeurs de base !');
+    return;
+  }
+});
 
-        if (!response.ok) {
-          showStatus(result.message || 'Erreur pendant la mise a jour', true);
-          return;
-        }
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
 
-        showStatus(`Stats mises a jour pour ${result.data.name}`);
-        
-        // Reload to get fresh data with updated data-original values
-        await loadPokemons();
-      } catch (error) {
-        showStatus(`Impossible de modifier les stats: ${error.message}`, true);
-      }
-    }
+  const formData = new FormData(form);
+  const name = formData.get('name').trim();
+  const hp = Number.parseInt(formData.get('hp'), 10);
+  const cp = Number.parseInt(formData.get('cp'), 10);
+  const picture = formData.get('picture');
+  const types = String(formData.get('types') || '')
+      .split(',')
+      .map((type) => type.trim())
+      .filter(Boolean);
+  
+  const exists = pokemonsData.some((pokemon) => pokemon.name.toLowerCase() === name.toLowerCase());
+  if (exists) {
+    showStatus('Un pokemon avec ce nom existe déjà', true);
+    return;
+  }
 
-    contentElement.addEventListener('click', async (event) => {
-      const modifyButton = event.target.closest('.update-stats-btn');
-      if (modifyButton) {
-        const id = Number.parseInt(modifyButton.dataset.id, 10);
-        const statsEditor = contentElement.querySelector(`.stats-editor[data-id="${id}"]`);
-        statsEditor?.classList.add('editing');
-        statsEditor?.querySelector('.edit-hp')?.focus();
-        return;
-      }
+  const id = pokemonsData.length > 0 ? Math.max(...pokemonsData.map(p => p.id)) + 1 : 1;
 
-      const saveButton = event.target.closest('.save-stats-btn');
-      if (saveButton) {
-        const id = Number.parseInt(saveButton.dataset.id, 10);
-        const statsEditor = saveButton.closest('.stats-editor');
-        const hpInput = statsEditor.querySelector(`.edit-hp[data-id="${id}"]`);
-        const cpInput = statsEditor.querySelector(`.edit-cp[data-id="${id}"]`);
-        const hp = Number.parseInt(hpInput?.value, 10);
-        const cp = Number.parseInt(cpInput?.value, 10);
+  const newPokemon = {
+    id,
+    name,
+    hp,
+    cp,
+    baseHp: hp,
+    baseCp: cp,
+    picture,
+    types
+  };
 
-        if (!Number.isInteger(hp) || !Number.isInteger(cp) || hp < 1 || cp < 1) {
-          showStatus('HP et CP doivent etre des nombres positifs', true);
-          return;
-        }
+  pokemonsData.push(newPokemon);
+  saveToStorage();
 
-        await updatePokemonStats(id, hp, cp);
-        return;
-      }
+  form.reset();
+  showStatus(`Pokemon créé: ${newPokemon.name}`);
+  await loadPokemons();
+});
 
-      const resetButton = event.target.closest('.cancel-stats-btn');
-      if (resetButton) {
-        const id = Number.parseInt(resetButton.dataset.id, 10);
-        const hpInput = contentElement.querySelector(`.edit-hp[data-id="${id}"]`);
-        const cpInput = contentElement.querySelector(`.edit-cp[data-id="${id}"]`);
-        
-        const baseHp = Number.parseInt(hpInput.dataset.base, 10);
-        const baseCp = Number.parseInt(cpInput.dataset.base, 10);
-
-        // Envoyer directement la réinitialisation au serveur
-        await updatePokemonStats(id, baseHp, baseCp);
-        showStatus('Stats restaurées aux valeurs de base !');
-        return;
-      }
-    });
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-
-      const formData = new FormData(form);
-      const payload = {
-        name: formData.get('name'),
-        hp: Number.parseInt(formData.get('hp'), 10),
-        cp: Number.parseInt(formData.get('cp'), 10),
-        picture: formData.get('picture'),
-        types: String(formData.get('types') || '')
-          .split(',')
-          .map((type) => type.trim())
-          .filter(Boolean)
-      };
-
-      try {
-        const response = await fetch('/api/pokemons', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const result = await response.json();
-
-        if (!response.ok) {
-          showStatus(result.message || 'Erreur pendant la creation', true);
-          return;
-        }
-
-        form.reset();
-        showStatus(`Pokemon cree: ${result.data.name}`);
-        await loadPokemons();
-      } catch (error) {
-        showStatus(`Impossible de creer le pokemon: ${error.message}`, true);
-      }
-    });
-
-    // Charger les Pokémons au chargement de la page
-    loadPokemons();
+loadPokemons();
   </script>
 </body>
 </html>
