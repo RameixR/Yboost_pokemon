@@ -11,11 +11,10 @@ const helper = require('./helper');
 const app = express();
 const port = Number(process.env.PORT) || 3003;
 
-app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.get('/api/pokemons', (req, res) => {
